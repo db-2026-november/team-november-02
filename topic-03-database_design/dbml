@@ -101,3 +101,29 @@ Ref: Class_Equipment.class_id > Classes.class_id
 Ref: Class_Equipment.equipment_id > Equipment.equipment_id
 
 // ----------------------------- //
+
+
+
+// --- Liliia Uboha --- //
+
+// MVP
+Table Trainers {
+  trainer_id int [pk, increment]
+  first_name varchar(50) [not null]
+  last_name varchar(50) [not null]
+}
+
+// Final Version
+Table TrainerSpecializations {
+  specialization_id int [pk, increment]
+  trainer_id int [not null]
+  specialization varchar(100) [not null]
+
+  indexes {
+    (trainer_id, specialization) [unique]
+  }
+}
+
+Ref: TrainerSpecializations.trainer_id > Trainers.trainer_id
+
+// ----------------------------- //
