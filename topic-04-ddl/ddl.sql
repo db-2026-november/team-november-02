@@ -27,4 +27,27 @@
 
 -- Add your DDL below this line
 
+ ================================================================
+-- Liliia Uboha - Trainers, TrainerSpecializations
+
+-- MVP
+CREATE TABLE trainers (
+    trainer_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    first_name VARCHAR(50) NOT NULL,
+    last_name VARCHAR(50) NOT NULL
+);
+
+-- Final Version
+CREATE TABLE trainer_specializations (
+    specialization_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    trainer_id INT NOT NULL,
+    specialization VARCHAR(100) NOT NULL,
+
+    FOREIGN KEY (trainer_id)
+        REFERENCES trainers(trainer_id),
+
+    UNIQUE (trainer_id, specialization)
+);
+
+ ================================================================
 
