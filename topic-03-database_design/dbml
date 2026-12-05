@@ -11,10 +11,10 @@
 //
 //  2. Кожен учасник команди підписує таблиці, які він створював:
 //
-//     [Ім'я] — назви таблиць через кому
-//     [Ім'я] — назви таблиць через кому
-//     [Ім'я] — назви таблиць через кому
-//     [Ім'я] — назви таблиць через кому
+//     Rostyslav — Attendance, PersonalTraining
+//     Liliia Uboha — Trainers, TrainerSpecializations
+//     Vitaliy-Yuriy Mykhalyak — Members, Memberships, Progress
+//     Vitalii — Classes, Equipment, Class_Equipment
 //
 //  4. У цьому файлі додайте DBML-код вашої схеми.
 //     Якщо використовуєте dbdiagram.io — там є кнопка експорту в DBML.
@@ -64,5 +64,40 @@ Table PersonalTraining {
 Ref: Attendance.member_id > Members.member_id
 Ref: PersonalTraining.member_id > Members.member_id
 Ref: PersonalTraining.trainer_id > Trainers.trainer_id
+
+// ----------------------------- //
+
+
+// --- Vitalii Meshko --- //
+
+Table Classes {
+  class_id int [pk]
+  name varchar
+  schedule varchar // наприклад weekly, byweekly, once
+  trainer_id int // FK до таблиці тренерів
+  starts_at timestamp // Початок заняття
+  ends_at timestamp   // Кінець заняття
+}
+
+Table Equipment {
+  equipment_id int [pk]
+  name varchar
+  status varchar // на ремонті, доступне до використання
+  quantity_total int // кількість одиниць
+  quantity_free int  // доступні для використання
+}
+
+Table Class_Equipment {
+  class_id int [not null]
+  equipment_id int [not null]
+  quantity_required int
+
+  indexes {
+    (class_id, equipment_id) [pk]
+  }
+}
+
+Ref: Class_Equipment.class_id > Classes.class_id
+Ref: Class_Equipment.equipment_id > Equipment.equipment_id
 
 // ----------------------------- //

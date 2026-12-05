@@ -1,7 +1,7 @@
 # TEAMWORK - Topic 03 (Database Design)
 
 ## Склад команди
-- Команда: ...
+- Команда: Rostyslav Prorochenko, Liliia Uboha, Vitaliy-Yuriy Mykhalyak, Vitalii Meshko
 - Варіант предметної області: Variant 2 — Fitness Center Management
 
 ## Таблиця внесків
