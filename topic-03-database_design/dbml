@@ -70,7 +70,7 @@ Ref: PersonalTraining.trainer_id > Trainers.trainer_id
 
 // --- Vitalii Meshko --- //
 
-Table Classes {
+Table Classes [headerColor: #2e7d32] {
   class_id int [pk, increment]
   name varchar(100) [not null]
   schedule varchar(50) // наприклад weekly, biweekly, once
@@ -79,7 +79,7 @@ Table Classes {
   ends_at timestamp   // Кінець заняття
 }
 
-Table Equipment {
+Table Equipment [headerColor: #f9a825] {
   equipment_id int [pk, increment]
   name varchar(100) [not null]
   status varchar(50) [not null] // на ремонті, доступне до використання
@@ -87,7 +87,7 @@ Table Equipment {
   quantity_free int [not null]  // доступні для використання
 }
 
-Table Class_Equipment {
+Table Class_Equipment [headerColor: #f9a825] {
   class_id int [not null]
   equipment_id int [not null]
   quantity_required int [not null]
