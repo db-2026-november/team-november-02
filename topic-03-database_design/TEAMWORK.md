@@ -8,7 +8,7 @@
 | Учасник | Роль у команді | Що зроблено | Артефакти / файли |
 |---|---|---|---|
 | Liliia Uboha | Database Design | Спроєктовано таблиці Trainers (MVP) та TrainerSpecializations (Final). Визначено атрибути, первинні та зовнішні ключі, створено зв'язок One-to-Many між таблицями. | `dbml` |
-| ... | ... | ... | ... |
+| Rostyslav Prorochenko | Database Design | Спроєктовано таблиці Attendance (MVP) та PersonalTraining (Final). Attendance фіксує відвідування клієнта (member_id, attended_date) і пов'язана з members зв'язком One-to-Many. PersonalTraining пов'язує клієнта з тренером (member_id, trainer_id, training_date) через зв'язки One-to-Many з members і Trainers; унікальні індекси (member_id, training_date) та (trainer_id, training_date) не дають записати клієнта або тренера на два тренування одночасно. | `dbml` |
 | ... | ... | ... | ... |
 | ... | ... | ... | ... |
 
