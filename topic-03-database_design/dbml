@@ -127,3 +127,41 @@ Table TrainerSpecializations {
 Ref: TrainerSpecializations.trainer_id > Trainers.trainer_id
 
 // ----------------------------- //  
+
+
+
+// --- Vitaliy-Yuriy Mykhalyak --- //
+// MVP
+Table members [headerColor: #2e7d32] {
+  member_id integer [primary key, increment]
+  full_name varchar(100) [not null]
+  email varchar(100) [not null, unique]
+  phone varchar(20) [not null]
+}
+
+Table memberships [headerColor: #2e7d32] {
+  membership_id integer [primary key, increment]
+  member_id integer [not null]
+  membership_type varchar(20) [not null, note: 'monthly, yearly, premium']
+  start_date date [not null]
+  end_date date [not null]
+  price decimal(8,2) [not null]
+  status varchar(20) [not null, note: 'active, expired, frozen']
+}
+
+// Final Version
+Table progress [headerColor: #f9a825] {
+  progress_id integer [primary key, increment]
+  member_id integer [not null]
+  record_date date [not null]
+  weight_kg decimal(5,2)
+  body_fat_pct decimal(4,2)
+  fitness_goal varchar(255)
+  goal_achieved_date date
+}
+
+// Зв'язки (1 : N)
+Ref: memberships.member_id > members.member_id
+Ref: progress.member_id > members.member_id
+
+// ----------------------------- //  
