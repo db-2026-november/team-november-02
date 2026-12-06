@@ -56,9 +56,9 @@ Table PersonalTraining [headerColor: #f9a825] {
     (trainer_id, training_date) [unique]
   }
 
-  checks {
-    `date_trunc('hour', training_date) = training_date` [name: 'starts_on_full_hour']
-  }
+  Note: '''
+  Блокування [training_date, training_date + 1h) для клієнта і тренера.
+  '''
 }
 
 Ref: Attendance.member_id > members.member_id
