@@ -151,7 +151,7 @@ Table memberships [headerColor: #2e7d32] {
 }
 
 // Final Version
-Table progress [headerColor: #f9a825] {
+Table progress [headerColor: #7b1fa2] {
   progress_id integer [primary key, increment]
   member_id integer [not null]
   record_date date [not null]
