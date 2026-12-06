@@ -9,7 +9,7 @@
 |---|---|---|---|
 | Liliia Uboha | Database Design | Спроєктовано таблиці Trainers (MVP) та TrainerSpecializations (Final). Визначено атрибути, первинні та зовнішні ключі, створено зв'язок One-to-Many між таблицями. | `dbml` |
 | Rostyslav Prorochenko | Database Design | Спроєктовано таблиці Attendance (MVP) та PersonalTraining (Final). Attendance фіксує відвідування клієнта (member_id, attended_date) і пов'язана з members зв'язком One-to-Many. PersonalTraining пов'язує клієнта з тренером (member_id, trainer_id, training_date) через зв'язки One-to-Many з members і Trainers; унікальні індекси (member_id, training_date) та (trainer_id, training_date) не дають записати клієнта або тренера на два тренування одночасно. | `dbml` |
-| ... | ... | ... | ... |
+| Vitalii Meshko | Database Design | Спроєктовано таблиці Classes (MVP) та Equipment (Final). Між ними реалізовано зв’язок Many-to-Many через проміжну таблицю Class_Equipment, бо на одне заняття може бути потрібно декілька видів інвентарю, а один і той самий самий вид інвентарю може використовуватися на різних заняттях. У Class_Equipment поля class_id та equipment_id є зовнішніми ключами й разом утворюють складений первинний ключ, а quantity_required вказує скільки одиниць кожного виду інвентарю потрібно для заняття. | `dbml` |
 | ... | ... | ... | ... |
 
 ## Контекст теми

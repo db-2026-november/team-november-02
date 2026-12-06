@@ -71,26 +71,26 @@ Ref: PersonalTraining.trainer_id > Trainers.trainer_id
 // --- Vitalii Meshko --- //
 
 Table Classes {
-  class_id int [pk]
-  name varchar
-  schedule varchar // наприклад weekly, byweekly, once
-  trainer_id int // FK до таблиці тренерів
+  class_id int [pk, increment]
+  name varchar(100) [not null]
+  schedule varchar(50) // наприклад weekly, biweekly, once
+  trainer_id int [not null] // FK до таблиці тренерів
   starts_at timestamp // Початок заняття
   ends_at timestamp   // Кінець заняття
 }
 
 Table Equipment {
-  equipment_id int [pk]
-  name varchar
-  status varchar // на ремонті, доступне до використання
-  quantity_total int // кількість одиниць
-  quantity_free int  // доступні для використання
+  equipment_id int [pk, increment]
+  name varchar(100) [not null]
+  status varchar(50) [not null] // на ремонті, доступне до використання
+  quantity_total int [not null] // кількість одиниць
+  quantity_free int [not null]  // доступні для використання
 }
 
 Table Class_Equipment {
   class_id int [not null]
   equipment_id int [not null]
-  quantity_required int
+  quantity_required int [not null]
 
   indexes {
     (class_id, equipment_id) [pk]
@@ -99,6 +99,7 @@ Table Class_Equipment {
 
 Ref: Class_Equipment.class_id > Classes.class_id
 Ref: Class_Equipment.equipment_id > Equipment.equipment_id
+Ref: Classes.trainer_id > Trainers.trainer_id
 
 // ----------------------------- //
 
