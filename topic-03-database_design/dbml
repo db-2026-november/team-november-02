@@ -41,12 +41,12 @@
 
 // --- Rostyslav Prorochenko --- //
 
-Table Attendance {
+Table Attendance [headerColor: #2e7d32] {
   member_id integer [not null]
   attended_date timestamp [not null]
 }
 
-Table PersonalTraining {
+Table PersonalTraining [headerColor: #f9a825] {
   member_id integer [not null]
   trainer_id integer [not null]
   training_date timestamp [not null]
@@ -57,12 +57,12 @@ Table PersonalTraining {
   }
 
   checks {
-    `date_trunc('hour', starts_at) = training_date` [name: 'starts_on_full_hour']
+    `date_trunc('hour', training_date) = training_date` [name: 'starts_on_full_hour']
   }
 }
 
-Ref: Attendance.member_id > Members.member_id
-Ref: PersonalTraining.member_id > Members.member_id
+Ref: Attendance.member_id > members.member_id
+Ref: PersonalTraining.member_id > members.member_id
 Ref: PersonalTraining.trainer_id > Trainers.trainer_id
 
 // ----------------------------- //
