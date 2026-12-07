@@ -1,13 +1,14 @@
 # TEAMWORK - Topic 04 (SQL DDL)
 
 ## Склад команди
-- Команда: ...
-- Варіант предметної області: ...
+- Команда: Rostyslav Prorochenko, Liliia Uboha, Vitaliy-Yuriy Mykhalyak, Vitalii Meshko
+- Варіант предметної області: Variant 2 — Fitness Center Management
 
 ## Таблиця внесків
 | Учасник | Роль у команді | Що зроблено | Артефакти / файли |
 |---|---|---|---|
 | Liliia Uboha | DDL | Створено таблиці Trainers (MVP) та TrainerSpecializations (Final) у PostgreSQL. Визначено первинні та зовнішні ключі, обмеження NOT NULL та UNIQUE. Перевірено структуру таблиць у Supabase. | DDL SQL file |
+| Rostyslav Prorochenko | DDL | Створено таблиці Attendance (MVP) та PersonalTraining (Final) у PostgreSQL. Додано зовнішні ключі на members і Trainers та обмеження NOT NULL. Через розширення btree_gist додано два обмеження EXCLUDE, які не дають клієнту або тренеру мати тренування, що перекриваються в часі (тривалість тренування — 1 година). | `ddl.sql` |
 | ... | ... | ... | ... |
 | ... | ... | ... | ... |
 
