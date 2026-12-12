@@ -94,7 +94,7 @@ CREATE TABLE Classes (
   starts_at TIMESTAMP NOT NULL,
   ends_at TIMESTAMP NOT NULL CHECK (ends_at > starts_at),
 
-  FOREIGN KEY (trainer_id) REFERENCES Trainers(trainer_id)
+  FOREIGN KEY (trainer_id) REFERENCES Trainers(trainer_id) ON DELETE RESTRICT
 );
 
 -- Final Version
