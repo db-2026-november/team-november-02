@@ -82,8 +82,8 @@ ALTER TABLE PersonalTraining ADD EXCLUDE USING gist (member_id WITH =, tsrange(t
 ALTER TABLE PersonalTraining ADD EXCLUDE USING gist (trainer_id WITH =, tsrange(training_date, training_date + interval '1 hour', '[)') WITH &&);
 
 -- ================================================================
-
 -- Vitalii Meshko - Classes, Equipment, ClassEquipment
+-- ================================================================
 
 -- MVP
 CREATE TABLE Classes (
@@ -117,7 +117,7 @@ CREATE TABLE Class_Equipment (
 
   PRIMARY KEY (class_id, equipment_id),
   FOREIGN KEY (class_id) REFERENCES Classes(class_id) ON DELETE CASCADE,
-  FOREIGN KEY (equipment_id) REFERENCES Equipment(equipment_id)
+  FOREIGN KEY (equipment_id) REFERENCES Equipment(equipment_id) ON DELETE CASCADE
 );
 
 -- Indexes
