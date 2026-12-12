@@ -82,3 +82,49 @@ ALTER TABLE PersonalTraining ADD EXCLUDE USING gist (member_id WITH =, tsrange(t
 ALTER TABLE PersonalTraining ADD EXCLUDE USING gist (trainer_id WITH =, tsrange(training_date, training_date + interval '1 hour', '[)') WITH &&);
 
 -- ================================================================
+
+-- Vitalii Meshko - Classes, Equipment, ClassEquipment
+
+-- MVP
+CREATE TABLE Classes (
+  class_id SERIAL,
+  name VARCHAR(100) NOT NULL,
+  schedule VARCHAR(50) NOT NULL CHECK (schedule IN ('once', 'weekly', 'biweekly')),
+  trainer_id INT NOT NULL,
+  starts_at TIMESTAMP NOT NULL,
+  ends_at TIMESTAMP NOT NULL CHECK (ends_at > starts_at),
+
+  PRIMARY KEY (class_id),
+  FOREIGN KEY (trainer_id) REFERENCES Trainers(trainer_id)
+);
+
+-- Final Version
+CREATE TABLE Equipment (
+  equipment_id SERIAL PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  status VARCHAR(50) NOT NULL CHECK (status IN ('operational', 'maintenance', 'broken')),
+  quantity_total INT NOT NULL CHECK (quantity_total >= 0),
+  quantity_free INT NOT NULL CHECK (quantity_free >= 0),
+
+  PRIMARY KEY (equipment_id),
+  CHECK (quantity_free <= quantity_total)
+);
+
+CREATE TABLE Class_Equipment (
+  class_id INT NOT NULL,
+  equipment_id INT NOT NULL,
+  quantity_required INT NOT NULL CHECK (quantity_required > 0),
+
+  PRIMARY KEY (class_id, equipment_id),
+  FOREIGN KEY (class_id) REFERENCES Classes(class_id) ON DELETE CASCADE,
+  FOREIGN KEY (equipment_id) REFERENCES Equipment(equipment_id)
+);
+
+-- Indexes
+-- Пошук занять за часом початку
+CREATE INDEX idx_classes_start ON Classes (starts_at);
+
+-- Пошук занять конкретного тренера
+CREATE INDEX idx_classes_trainer ON Classes (trainer_id);
+
+-- ================================================================
