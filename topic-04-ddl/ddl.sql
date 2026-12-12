@@ -126,3 +126,62 @@ CREATE INDEX idx_classes_start ON Classes (starts_at);
 CREATE INDEX idx_classes_trainer ON Classes (trainer_id);
 
 -- ================================================================
+-- Vitaliy-Yuriy Mykhalyak - members, memberships, progress
+-- ================================================================
+
+-- MVP
+CREATE TABLE members (
+    member_id   INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    full_name   VARCHAR(100) NOT NULL CHECK (LENGTH(TRIM(full_name)) > 0),
+    email       VARCHAR(100) NOT NULL UNIQUE CHECK (email ~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$'),
+    phone       VARCHAR(20)  NOT NULL
+);
+
+-- MVP
+CREATE TABLE memberships (
+    membership_id   INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    member_id       INT           NOT NULL,
+    membership_type VARCHAR(20)   NOT NULL CHECK (membership_type IN ('monthly', 'yearly', 'premium')),
+    start_date      DATE          NOT NULL,
+    end_date        DATE          NOT NULL,
+    price           NUMERIC(8, 2) NOT NULL CHECK (price >= 0),
+    status          VARCHAR(20)   NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'expired', 'frozen')),
+
+    FOREIGN KEY (member_id)
+        REFERENCES members(member_id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT,
+
+    CHECK (end_date >= start_date)
+);
+
+-- Final Version
+CREATE TABLE progress (
+    progress_id        INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    member_id          INT           NOT NULL,
+    record_date        DATE          NOT NULL DEFAULT CURRENT_DATE,
+    weight_kg          NUMERIC(5, 2) CHECK (weight_kg IS NULL OR (weight_kg > 0 AND weight_kg <= 500)),
+    body_fat_pct       NUMERIC(4, 2) CHECK (body_fat_pct IS NULL OR (body_fat_pct >= 0 AND body_fat_pct <= 100)),
+    fitness_goal       VARCHAR(255),
+    goal_achieved_date DATE,
+
+    FOREIGN KEY (member_id)
+        REFERENCES members(member_id)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE,
+
+    CHECK (goal_achieved_date IS NULL OR goal_achieved_date >= record_date)
+);
+
+-- Індекси
+-- Пошук абонементів конкретного клієнта
+CREATE INDEX idx_memberships_member_id ON memberships (member_id);
+
+-- Пошук абонементів за статусом і датою завершення
+CREATE INDEX idx_memberships_status_end_date ON memberships (status, end_date);
+
+-- Пошук записів прогресу конкретного клієнта
+CREATE INDEX idx_progress_member_id ON progress (member_id);
+
+-- Пошук історії прогресу клієнта за датою (від новіших до старіших)
+CREATE INDEX idx_progress_member_record_date ON progress (member_id, record_date DESC);
