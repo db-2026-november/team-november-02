@@ -53,114 +53,94 @@ VALUES
 INSERT INTO classes (name, schedule, trainer_id, starts_at, ends_at)
 VALUES
     ('Morning Yoga', 'weekly', 1,
-     CURRENT_DATE + 1 + TIME '08:00',
-     CURRENT_DATE + 1 + TIME '09:00'),
+     (CURRENT_DATE + 1) + '08:00'::TIME,
+     (CURRENT_DATE + 1) + '09:00'::TIME),
     ('Strength Basics', 'weekly', 2,
-     CURRENT_DATE + 1 + TIME '18:00',
-     CURRENT_DATE + 1 + TIME '18:50'),
+     (CURRENT_DATE + 1) + '18:00'::TIME,
+     (CURRENT_DATE + 1) + '18:50'::TIME),
     ('Mat Pilates', 'weekly', 3,
-     CURRENT_DATE + 2 + TIME '09:00',
-     CURRENT_DATE + 2 + TIME '09:55'),
+     (CURRENT_DATE + 2) + '09:00'::TIME,
+     (CURRENT_DATE + 2) + '09:55'::TIME),
     ('Indoor Cycling', 'weekly', 4,
-     CURRENT_DATE + 2 + TIME '19:00',
-     CURRENT_DATE + 2 + TIME '19:45'),
+     (CURRENT_DATE + 2) + '19:00'::TIME,
+     (CURRENT_DATE + 2) + '19:45'::TIME),
     ('Step Aerobics', 'weekly', 5,
-     CURRENT_DATE + 3 + TIME '17:00',
-     CURRENT_DATE + 3 + TIME '17:45'),
+     (CURRENT_DATE + 3) + '17:00'::TIME,
+     (CURRENT_DATE + 3) + '17:45'::TIME),
     ('Squats with a Ball', 'biweekly', 6,
-     CURRENT_DATE + 3 + TIME '18:00',
-     CURRENT_DATE + 3 + TIME '19:00'),
+     (CURRENT_DATE + 3) + '18:00'::TIME,
+     (CURRENT_DATE + 3) + '19:00'::TIME),
     ('Stretching', 'weekly', 7,
-     CURRENT_DATE + 4 + TIME '08:00',
-     CURRENT_DATE + 4 + TIME '08:45'),
+     (CURRENT_DATE + 4) + '08:00'::TIME,
+     (CURRENT_DATE + 4) + '08:45'::TIME),
     ('Dance Fitness', 'weekly', 8,
-     CURRENT_DATE + 4 + TIME '18:00',
-     CURRENT_DATE + 4 + TIME '18:30'),
+     (CURRENT_DATE + 4) + '18:00'::TIME,
+     (CURRENT_DATE + 4) + '18:30'::TIME),
     ('Core Stability', 'biweekly', 9,
-     CURRENT_DATE + 5 + TIME '17:00',
-     CURRENT_DATE + 5 + TIME '17:45'),
+     (CURRENT_DATE + 5) + '17:00'::TIME,
+     (CURRENT_DATE + 5) + '17:45'::TIME),
     ('Foam Rolling', 'once', 10,
-     CURRENT_DATE + 6 + TIME '10:00',
-     CURRENT_DATE + 6 + TIME '10:40'),
+     (CURRENT_DATE + 6) + '10:00'::TIME,
+     (CURRENT_DATE + 6) + '10:40'::TIME),
     ('Yoga Workshop', 'once', 1,
-     CURRENT_DATE + 6 + TIME '12:00',
-     CURRENT_DATE + 6 + TIME '13:30'),
+     (CURRENT_DATE + 6) + '12:00'::TIME,
+     (CURRENT_DATE + 6) + '13:30'::TIME),
     ('Beginner Pilates', 'once', 3,
-     CURRENT_DATE + 7 + TIME '11:00',
-     CURRENT_DATE + 7 + TIME '12:00');
+     (CURRENT_DATE + 7) + '11:00'::TIME,
+     (CURRENT_DATE + 7) + '12:00'::TIME);
 
 -- 3. Class equipment
 -- додаєм пари «заняття — інвентар», для яких потрібна однакова кількість інвентарю.
-INSERT INTO class_equipment (class_id, equipment_id, quantity_required)
-SELECT c.class_id, e.equipment_id, 12
-FROM classes c
-CROSS JOIN equipment e
-WHERE (c.name IN ('Morning Yoga', 'Mat Pilates', 'Core Stability') AND e.name = 'Yoga mat')
-   OR (c.name IN ('Strength Basics', 'Core Stability') AND e.name = 'Resistance band')
-   OR (c.name = 'Mat Pilates' AND e.name = 'Pilates ring');
-
 -- Для Morning Yoga кожному учаснику потрібно два блоки, для Strength Basics — дві гантелі.
 INSERT INTO class_equipment (class_id, equipment_id, quantity_required)
-SELECT c.class_id, e.equipment_id, 24
-FROM classes c
-CROSS JOIN equipment e
-WHERE (c.name = 'Morning Yoga' AND e.name = 'Yoga block')
-   OR (c.name = 'Strength Basics' AND e.name = 'Dumbbell 3 kg');
-
-INSERT INTO class_equipment (class_id, equipment_id, quantity_required)
-SELECT c.class_id, e.equipment_id, 10
-FROM classes c
-CROSS JOIN equipment e
-WHERE (c.name = 'Squats with a Ball' AND e.name = 'Fitness ball')
-   OR (c.name = 'Foam Rolling' AND e.name IN ('Foam roller', 'Yoga mat'))
-   OR (c.name = 'Beginner Pilates' AND e.name IN ('Yoga mat', 'Pilates ring'));
-
-INSERT INTO class_equipment (class_id, equipment_id, quantity_required)
-SELECT c.class_id, e.equipment_id, 14
-FROM classes c
-CROSS JOIN equipment e
-WHERE c.name = 'Indoor Cycling' AND e.name = 'Indoor bike';
-
-INSERT INTO class_equipment (class_id, equipment_id, quantity_required)
-SELECT c.class_id, e.equipment_id, 15
-FROM classes c
-CROSS JOIN equipment e
-WHERE c.name = 'Stretching' AND e.name IN ('Yoga mat', 'Yoga strap');
-
-INSERT INTO class_equipment (class_id, equipment_id, quantity_required)
-SELECT c.class_id, e.equipment_id, 16
-FROM classes c
-CROSS JOIN equipment e
-WHERE (c.name = 'Step Aerobics' AND e.name = 'Step platform')
-   OR (c.name = 'Yoga Workshop' AND e.name IN ('Yoga mat', 'Yoga strap'));
-
-INSERT INTO class_equipment (class_id, equipment_id, quantity_required)
-SELECT c.class_id, e.equipment_id, 32
-FROM classes c
-CROSS JOIN equipment e
-WHERE c.name = 'Yoga Workshop' AND e.name = 'Yoga block';
-
+VALUES
+    ((SELECT class_id FROM classes WHERE name = 'Morning Yoga'), (SELECT equipment_id FROM equipment WHERE name = 'Yoga mat'), 12),
+    ((SELECT class_id FROM classes WHERE name = 'Morning Yoga'), (SELECT equipment_id FROM equipment WHERE name = 'Yoga block'), 24),
+    ((SELECT class_id FROM classes WHERE name = 'Strength Basics'), (SELECT equipment_id FROM equipment WHERE name = 'Dumbbell 3 kg'), 24),
+    ((SELECT class_id FROM classes WHERE name = 'Strength Basics'), (SELECT equipment_id FROM equipment WHERE name = 'Resistance band'), 12),
+    ((SELECT class_id FROM classes WHERE name = 'Mat Pilates'), (SELECT equipment_id FROM equipment WHERE name = 'Yoga mat'), 12),
+    ((SELECT class_id FROM classes WHERE name = 'Mat Pilates'), (SELECT equipment_id FROM equipment WHERE name = 'Pilates ring'), 12),
+    ((SELECT class_id FROM classes WHERE name = 'Indoor Cycling'), (SELECT equipment_id FROM equipment WHERE name = 'Indoor bike'), 14),
+    ((SELECT class_id FROM classes WHERE name = 'Step Aerobics'), (SELECT equipment_id FROM equipment WHERE name = 'Step platform'), 16),
+    ((SELECT class_id FROM classes WHERE name = 'Squats with a Ball'), (SELECT equipment_id FROM equipment WHERE name = 'Fitness ball'), 10),
+    ((SELECT class_id FROM classes WHERE name = 'Stretching'), (SELECT equipment_id FROM equipment WHERE name = 'Yoga mat'), 15),
+    ((SELECT class_id FROM classes WHERE name = 'Stretching'), (SELECT equipment_id FROM equipment WHERE name = 'Yoga strap'), 15),
+    ((SELECT class_id FROM classes WHERE name = 'Core Stability'), (SELECT equipment_id FROM equipment WHERE name = 'Yoga mat'), 12),
+    ((SELECT class_id FROM classes WHERE name = 'Core Stability'), (SELECT equipment_id FROM equipment WHERE name = 'Resistance band'), 12),
+    ((SELECT class_id FROM classes WHERE name = 'Foam Rolling'), (SELECT equipment_id FROM equipment WHERE name = 'Foam roller'), 10),
+    ((SELECT class_id FROM classes WHERE name = 'Foam Rolling'), (SELECT equipment_id FROM equipment WHERE name = 'Yoga mat'), 10),
+    ((SELECT class_id FROM classes WHERE name = 'Yoga Workshop'), (SELECT equipment_id FROM equipment WHERE name = 'Yoga mat'), 16),
+    ((SELECT class_id FROM classes WHERE name = 'Yoga Workshop'), (SELECT equipment_id FROM equipment WHERE name = 'Yoga block'), 32),
+    ((SELECT class_id FROM classes WHERE name = 'Yoga Workshop'), (SELECT equipment_id FROM equipment WHERE name = 'Yoga strap'), 16),
+    ((SELECT class_id FROM classes WHERE name = 'Beginner Pilates'), (SELECT equipment_id FROM equipment WHERE name = 'Yoga mat'), 10),
+    ((SELECT class_id FROM classes WHERE name = 'Beginner Pilates'), (SELECT equipment_id FROM equipment WHERE name = 'Pilates ring'), 10)
+ON CONFLICT (class_id, equipment_id) DO NOTHING;
 -- 4. Updates
 -- Двоє відвідувачів взяли по килимку для йоги.
 UPDATE equipment
 SET quantity_free = quantity_free - 2
-WHERE name = 'Yoga mat' AND quantity_free >= 2;
+WHERE name = 'Yoga mat' AND quantity_free = 26;
 
 -- Переносимо початок і завершення Yoga Workshop на 30 хвилин пізніше.
 UPDATE classes
-SET starts_at = CURRENT_DATE + 6 + TIME '12:30',
-    ends_at = CURRENT_DATE + 6 + TIME '14:00'
-WHERE name = 'Yoga Workshop' AND starts_at = CURRENT_DATE + 6 + TIME '12:00';
+SET starts_at = starts_at + INTERVAL '30 minutes',
+    ends_at = ends_at + INTERVAL '30 minutes'
+WHERE name = 'Yoga Workshop' AND starts_at = (CURRENT_DATE + 6) + '12:00'::TIME;
+
+SELECT name, starts_at, ends_at
+FROM classes
+WHERE name = 'Yoga Workshop';
 
 -- До групи Beginner Pilates приєдналися ще двоє учасників. Кожному потрібні килимок і кільце.
 UPDATE class_equipment
 SET quantity_required = quantity_required + 2
-WHERE class_id IN (SELECT class_id FROM classes WHERE name = 'Beginner Pilates');
+WHERE class_id IN (SELECT class_id FROM classes WHERE name = 'Beginner Pilates')
+  AND quantity_required = 10;
 
 -- 5. Deletions
 -- Скасовуємо заняття Foam Rolling. ON DELETE CASCADE автоматично видалить пов’язані записи з class_equipment.
 DELETE FROM classes
-WHERE name = 'Foam Rolling' AND starts_at = CURRENT_DATE + 6 + TIME '10:00';
+WHERE name = 'Foam Rolling' AND starts_at = (CURRENT_DATE + 6) + '10:00'::TIME;
 
 -- Списуємо зламану бігову доріжку.
 DELETE FROM equipment
