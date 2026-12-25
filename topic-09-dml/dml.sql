@@ -53,41 +53,41 @@ VALUES
 INSERT INTO classes (name, schedule, trainer_id, starts_at, ends_at)
 VALUES
     ('Morning Yoga', 'weekly', 1,
-     (CURRENT_DATE + 1) + '08:00'::TIME,
-     (CURRENT_DATE + 1) + '09:00'::TIME),
+     (CURRENT_DATE + 1) + INTERVAL '08:00',
+     (CURRENT_DATE + 1) + INTERVAL '09:00'),
     ('Strength Basics', 'weekly', 2,
-     (CURRENT_DATE + 1) + '18:00'::TIME,
-     (CURRENT_DATE + 1) + '18:50'::TIME),
+     (CURRENT_DATE + 1) + INTERVAL '18:00',
+     (CURRENT_DATE + 1) + INTERVAL '18:50'),
     ('Mat Pilates', 'weekly', 3,
-     (CURRENT_DATE + 2) + '09:00'::TIME,
-     (CURRENT_DATE + 2) + '09:55'::TIME),
+     (CURRENT_DATE + 2) + INTERVAL '09:00',
+     (CURRENT_DATE + 2) + INTERVAL '09:55'),
     ('Indoor Cycling', 'weekly', 4,
-     (CURRENT_DATE + 2) + '19:00'::TIME,
-     (CURRENT_DATE + 2) + '19:45'::TIME),
+     (CURRENT_DATE + 2) + INTERVAL '19:00',
+     (CURRENT_DATE + 2) + INTERVAL '19:45'),
     ('Step Aerobics', 'weekly', 5,
-     (CURRENT_DATE + 3) + '17:00'::TIME,
-     (CURRENT_DATE + 3) + '17:45'::TIME),
+     (CURRENT_DATE + 3) + INTERVAL '17:00',
+     (CURRENT_DATE + 3) + INTERVAL '17:45'),
     ('Squats with a Ball', 'biweekly', 6,
-     (CURRENT_DATE + 3) + '18:00'::TIME,
-     (CURRENT_DATE + 3) + '19:00'::TIME),
+     (CURRENT_DATE + 3) + INTERVAL '18:00',
+     (CURRENT_DATE + 3) + INTERVAL '19:00'),
     ('Stretching', 'weekly', 7,
-     (CURRENT_DATE + 4) + '08:00'::TIME,
-     (CURRENT_DATE + 4) + '08:45'::TIME),
+     (CURRENT_DATE + 4) + INTERVAL '08:00',
+     (CURRENT_DATE + 4) + INTERVAL '08:45'),
     ('Dance Fitness', 'weekly', 8,
-     (CURRENT_DATE + 4) + '18:00'::TIME,
-     (CURRENT_DATE + 4) + '18:30'::TIME),
+     (CURRENT_DATE + 4) + INTERVAL '18:00',
+     (CURRENT_DATE + 4) + INTERVAL '18:30'),
     ('Core Stability', 'biweekly', 9,
-     (CURRENT_DATE + 5) + '17:00'::TIME,
-     (CURRENT_DATE + 5) + '17:45'::TIME),
+     (CURRENT_DATE + 5) + INTERVAL '17:00',
+     (CURRENT_DATE + 5) + INTERVAL '17:45'),
     ('Foam Rolling', 'once', 10,
-     (CURRENT_DATE + 6) + '10:00'::TIME,
-     (CURRENT_DATE + 6) + '10:40'::TIME),
+     (CURRENT_DATE + 6) + INTERVAL '10:00',
+     (CURRENT_DATE + 6) + INTERVAL '10:40'),
     ('Yoga Workshop', 'once', 1,
-     (CURRENT_DATE + 6) + '12:00'::TIME,
-     (CURRENT_DATE + 6) + '13:30'::TIME),
+     (CURRENT_DATE + 6) + INTERVAL '12:00',
+     (CURRENT_DATE + 6) + INTERVAL '13:30'),
     ('Beginner Pilates', 'once', 3,
-     (CURRENT_DATE + 7) + '11:00'::TIME,
-     (CURRENT_DATE + 7) + '12:00'::TIME);
+     (CURRENT_DATE + 7) + INTERVAL '11:00',
+     (CURRENT_DATE + 7) + INTERVAL '12:00');
 
 -- 3. Class equipment
 -- додаєм пари «заняття — інвентар», для яких потрібна однакова кількість інвентарю.
@@ -119,13 +119,17 @@ ON CONFLICT (class_id, equipment_id) DO NOTHING;
 -- Двоє відвідувачів взяли по килимку для йоги.
 UPDATE equipment
 SET quantity_free = quantity_free - 2
-WHERE name = 'Yoga mat' AND quantity_free = 26;
+WHERE name = 'Yoga mat'
+  AND status = 'operational'
+  AND quantity_free >= 2;
 
--- Переносимо початок і завершення Yoga Workshop на 30 хвилин пізніше.
+-- Переносимо лише заняття, яке починається о 12:00 на шостий день.
+-- Якщо такого рядка немає, UPDATE змінить 0 рядків.
 UPDATE classes
 SET starts_at = starts_at + INTERVAL '30 minutes',
     ends_at = ends_at + INTERVAL '30 minutes'
-WHERE name = 'Yoga Workshop' AND starts_at = (CURRENT_DATE + 6) + '12:00'::TIME;
+WHERE name = 'Yoga Workshop'
+  AND starts_at = (CURRENT_DATE + 6) + INTERVAL '12:00';
 
 SELECT name, starts_at, ends_at
 FROM classes
@@ -140,7 +144,8 @@ WHERE class_id IN (SELECT class_id FROM classes WHERE name = 'Beginner Pilates')
 -- 5. Deletions
 -- Скасовуємо заняття Foam Rolling. ON DELETE CASCADE автоматично видалить пов’язані записи з class_equipment.
 DELETE FROM classes
-WHERE name = 'Foam Rolling' AND starts_at = (CURRENT_DATE + 6) + '10:00'::TIME;
+WHERE name = 'Foam Rolling'
+  AND starts_at = (CURRENT_DATE + 6) + INTERVAL '10:00';
 
 -- Списуємо зламану бігову доріжку.
 DELETE FROM equipment
