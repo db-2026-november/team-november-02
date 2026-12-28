@@ -36,22 +36,15 @@
 -- Vitalii Meshko - Classes, Equipment, ClassEquipment
 -- ================================================================
 
--- Horizontal view
--- Відображає загальний розклад занять фітнес-центру.
-CREATE OR REPLACE VIEW class_schedule AS
-SELECT name, schedule, starts_at, ends_at
-FROM classes
-ORDER BY starts_at;
-
--- Vertical view
--- Відображає обладнання, яке потребує ремонту або обслуговування.
-CREATE OR REPLACE VIEW maintenance_equipment AS
-SELECT *
-FROM equipment
-WHERE status IN ('maintenance', 'broken');
+SET search_path TO fitness;
 
 -- Mixed view
--- три найближчі заняття, які ще не розпочалися
+-- Призначення: відображає три найближчі заняття, які ще не розпочалися.
+-- Пов'язані таблиці: classes.
+-- Бізнес-логіка: дозволяє відвідувачам швидко отримати інформацію
+-- про найближчі заняття. Може використовуватися на інформаційному
+-- табло фітнес-центру або на головній сторінці сайту.
+
 CREATE OR REPLACE VIEW nearest_classes AS
 SELECT name, starts_at
 FROM classes
@@ -59,35 +52,126 @@ WHERE starts_at > CURRENT_TIMESTAMP
 ORDER BY starts_at ASC
 LIMIT 3;
 
+-- Demo query
+-- SELECT * FROM nearest_classes;
+
+
+-- Horizontal view
+-- Призначення: відображає загальний розклад занять фітнес-центру.
+-- Пов'язані таблиці: classes.
+-- Бізнес-логіка: допомагає відвідувачам планувати тренування
+-- відповідно до часу та періодичності проведення занять.
+-- Приховує внутрішні ідентифікатори занять і тренерів.
+
+CREATE OR REPLACE VIEW class_schedule AS
+SELECT name, schedule, starts_at, ends_at
+FROM classes
+ORDER BY starts_at;
+
+-- Demo query
+-- SELECT * FROM class_schedule
+-- WHERE starts_at > CURRENT_TIMESTAMP;
+
+
+-- Vertical view
+-- Призначення: відображає обладнання, яке потребує ремонту
+-- або перебуває на технічному обслуговуванні.
+-- Пов'язані таблиці: equipment.
+-- Бізнес-логіка: допомагає технічному персоналу контролювати
+-- стан обладнання, планувати ремонтні роботи.
+
+CREATE OR REPLACE VIEW maintenance_equipment AS
+SELECT *
+FROM equipment
+WHERE status IN ('maintenance', 'broken');
+
+-- Demo query
+-- SELECT * FROM maintenance_equipment
+-- WHERE status = 'maintenance';
+
+
 -- Join-based view
--- Відображає перелік обладнання, необхідного для кожного заняття.
+-- Призначення: відображає перелік обладнання, необхідного
+-- для проведення кожного заняття.
+-- Пов'язані таблиці: classes, class_equipment, equipment.
+-- Бізнес-логіка: допомагає тренерам підготувати необхідний
+-- інвентар перед початком заняття та порівняти потрібну
+-- кількість обладнання з доступною.
+-- Враховує також заняття, які не потребують інвентарю (LEFT JOIN).
+
 CREATE OR REPLACE VIEW class_equipment_details AS
-SELECT c.name AS class_name, e.name AS equipment_name, ce.quantity_required, e.quantity_free
+SELECT c.name AS class_name, e.name AS equipment_name,
+       ce.quantity_required, e.quantity_free
 FROM classes AS c
 LEFT JOIN class_equipment AS ce ON c.class_id = ce.class_id
 LEFT JOIN equipment AS e ON e.equipment_id = ce.equipment_id;
 
+-- Demo query
+-- SELECT * FROM class_equipment_details
+-- WHERE class_name = 'Morning Yoga';
+
+
 -- Mixed view
--- Відображає кількість та відсоток доступного справного обладнання.
+-- Призначення: відображає кількість та відсоток доступного
+-- справного обладнання.
+-- Пов'язані таблиці: equipment.
+-- Бізнес-логіка: дозволяє адміністрації контролювати рівень
+-- використання інвентарю та визначати, які види обладнання
+-- мають найменший запас вільних одиниць.
+
 CREATE OR REPLACE VIEW equipment_availability AS
 SELECT name, quantity_total, quantity_free, quantity_free * 100.0 / NULLIF(quantity_total, 0) AS available_percentage
 FROM equipment
 WHERE status = 'operational';
 
+-- Demo query
+-- SELECT * FROM equipment_availability
+-- ORDER BY available_percentage ASC;
+
+
 -- View based on another view
--- Відображає обладнання, доступність якого нижча за 20%.
+-- Призначення: відображає обладнання, доступність якого нижча за 20%.
+-- Базове представлення: equipment_availability.
+-- Пов'язані таблиці: equipment.
+-- Бізнес-логіка: допомагає адміністрації своєчасно виявляти
+-- дефіцит обладнання, планувати додаткові закупівлі та уникати
+-- нестачі інвентарю під час групових занять.
+
 CREATE OR REPLACE VIEW scarce_equipment AS
 SELECT name, ROUND(available_percentage, 2) AS available_percentage
 FROM equipment_availability
 WHERE available_percentage < 20
 ORDER BY available_percentage;
 
--- Updatable view with WITH CHECK OPTION
--- Містить лише справне обладнання та дозволяє змінювати його кількість
+-- Demo query
+-- SELECT * FROM scarce_equipment;
+
+
+-- Updatable view with CHECK OPTION
+-- Призначення: відображає лише справне обладнання та дозволяє
+-- оновлювати інформацію про його доступну кількість.
+-- Пов'язані таблиці: equipment.
+-- Бізнес-логіка: дозволяє персоналу вести облік справного
+-- інвентарю під час його видачі та повернення.
+
 CREATE OR REPLACE VIEW operational_equipment AS
 SELECT name, quantity_free, status
 FROM equipment
 WHERE status = 'operational'
 WITH CHECK OPTION;
+
+-- Demo query
+-- SELECT * FROM operational_equipment
+-- WHERE quantity_free > 0;
+
+-- Приклад дозволеного оновлення
+-- UPDATE operational_equipment
+-- SET quantity_free = quantity_free - 1
+-- WHERE name = 'Yoga mat' AND quantity_free > 0;
+
+-- Приклад порушення WITH CHECK OPTION
+-- UPDATE operational_equipment
+-- SET status = 'broken'
+-- WHERE name = 'Yoga mat';
 
 -- ================================================================
