@@ -36,8 +36,6 @@
 -- Vitalii Meshko - Classes, Equipment, ClassEquipment
 -- ================================================================
 
-SET search_path TO fitness;
-
 -- Mixed view
 -- Призначення: відображає три найближчі заняття, які ще не розпочалися.
 -- Пов'язані таблиці: classes.
@@ -52,10 +50,6 @@ WHERE starts_at > CURRENT_TIMESTAMP
 ORDER BY starts_at ASC
 LIMIT 3;
 
--- Demo query
--- SELECT * FROM nearest_classes;
-
-
 -- Horizontal view
 -- Призначення: відображає загальний розклад занять фітнес-центру.
 -- Пов'язані таблиці: classes.
@@ -68,11 +62,6 @@ SELECT name, schedule, starts_at, ends_at
 FROM classes
 ORDER BY starts_at;
 
--- Demo query
--- SELECT * FROM class_schedule
--- WHERE starts_at > CURRENT_TIMESTAMP;
-
-
 -- Vertical view
 -- Призначення: відображає обладнання, яке потребує ремонту
 -- або перебуває на технічному обслуговуванні.
@@ -84,11 +73,6 @@ CREATE OR REPLACE VIEW maintenance_equipment AS
 SELECT *
 FROM equipment
 WHERE status IN ('maintenance', 'broken');
-
--- Demo query
--- SELECT * FROM maintenance_equipment
--- WHERE status = 'maintenance';
-
 
 -- Join-based view
 -- Призначення: відображає перелік обладнання, необхідного
@@ -106,11 +90,6 @@ FROM classes AS c
 LEFT JOIN class_equipment AS ce ON c.class_id = ce.class_id
 LEFT JOIN equipment AS e ON e.equipment_id = ce.equipment_id;
 
--- Demo query
--- SELECT * FROM class_equipment_details
--- WHERE class_name = 'Morning Yoga';
-
-
 -- Mixed view
 -- Призначення: відображає кількість та відсоток доступного
 -- справного обладнання.
@@ -123,11 +102,6 @@ CREATE OR REPLACE VIEW equipment_availability AS
 SELECT name, quantity_total, quantity_free, quantity_free * 100.0 / NULLIF(quantity_total, 0) AS available_percentage
 FROM equipment
 WHERE status = 'operational';
-
--- Demo query
--- SELECT * FROM equipment_availability
--- ORDER BY available_percentage ASC;
-
 
 -- View based on another view
 -- Призначення: відображає обладнання, доступність якого нижча за 20%.
@@ -143,10 +117,6 @@ FROM equipment_availability
 WHERE available_percentage < 20
 ORDER BY available_percentage;
 
--- Demo query
--- SELECT * FROM scarce_equipment;
-
-
 -- Updatable view with CHECK OPTION
 -- Призначення: відображає лише справне обладнання та дозволяє
 -- оновлювати інформацію про його доступну кількість.
@@ -160,9 +130,38 @@ FROM equipment
 WHERE status = 'operational'
 WITH CHECK OPTION;
 
--- Demo query
--- SELECT * FROM operational_equipment
--- WHERE quantity_free > 0;
+-- Demo queries
+
+-- Три найближчі заняття
+SELECT * FROM nearest_classes;
+
+-- Розклад майбутніх занять
+SELECT *
+FROM class_schedule
+WHERE starts_at > CURRENT_TIMESTAMP
+ORDER BY starts_at
+LIMIT 5;
+
+-- Обладнання, яке потребує ремонту або обслуговування
+SELECT * FROM maintenance_equipment;
+
+-- Обладнання, необхідне для заняття Morning Yoga
+SELECT *
+FROM class_equipment_details
+WHERE class_name = 'Morning Yoga';
+
+-- Доступність обладнання у відсотках
+SELECT *
+FROM equipment_availability
+ORDER BY available_percentage ASC;
+
+-- Обладнання, доступність якого нижча за 20%
+SELECT * FROM scarce_equipment;
+
+-- Справне обладнання, доступне для використання
+SELECT *
+FROM operational_equipment
+WHERE quantity_free > 0;
 
 -- Приклад дозволеного оновлення
 -- UPDATE operational_equipment
