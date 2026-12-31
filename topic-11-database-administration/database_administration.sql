@@ -38,16 +38,41 @@
 
 -- 1.Roles
 
--- Trainers manage class schedules and check equipment availability.
+-- ROLE: trainer
+-- Purpose: Manage class schedules and check equipment availability.
+-- Permissions:
+--   - SELECT on classes to view class information.
+--   - SELECT on equipment to check equipment availability.
+--   - UPDATE on starts_at and ends_at to adjust class times.
+-- Restrictions:
+--   - Cannot modify equipment records.
+--   - Cannot reassign trainers.
+
 CREATE ROLE trainer;
--- Receptionists check class schedules to assist customers
+
+-- ROLE: receptionist
+-- Purpose: Assist customers by providing class schedule information.
+-- Permissions:
+--   - SELECT on classes to view class schedules.
+-- Restrictions:
+--   - No access to equipment inventory.
+
 CREATE ROLE receptionist;
 
+
 GRANT USAGE ON SCHEMA public TO trainer, receptionist;
+
 -- Allow trainers to read and update classes and equipment.
-GRANT SELECT, UPDATE ON classes, equipment TO trainer;
+GRANT SELECT ON classes TO trainer;
+
+GRANT SELECT (equipment_id, name, status, quantity_total, quantity_free)
+ON equipment TO trainer;
+
+GRANT UPDATE (starts_at, ends_at) ON classes TO trainer;
+
 -- Allow receptionists to read class schedules.
-GRANT SELECT ON classes TO receptionist;
+GRANT SELECT (class_id, name, schedule, trainer_id, starts_at, ends_at)
+ON classes TO receptionist;
 
 -- 2.Users
 CREATE USER olena;
@@ -59,8 +84,11 @@ GRANT receptionist TO emma;
 
 -- 3.Revoke
 
--- Prevent trainers from modifying equipment records.
-REVOKE UPDATE ON equipment FROM trainer;
+-- Restrict access to internal inventory accounting information.
+REVOKE SELECT (quantity_total) ON equipment FROM trainer;
+
+-- Restrict access to internal trainer identifiers.
+REVOKE SELECT (trainer_id) ON classes FROM receptionist;
 
 --4.Cleanup
 
