@@ -1,13 +1,13 @@
 # TEAMWORK - Topic 11 (Database Administration)
 
 ## Склад команди
-- Команда: ...
-- Варіант предметної області: ...
+- Команда: Rostyslav Prorochenko, Liliia Uboha, Vitaliy-Yuriy Mykhalyak, Vitalii Meshko
+- Варіант предметної області: Variant 2 — Fitness Center Management
 
 ## Таблиця внесків
 | Учасник | Роль у команді | Що зроблено | Артефакти / файли |
 |---|---|---|---|
-| ... | ... | ... | ... |
+| Vitalii Meshko | Database Administration | Створив 2 ролі (trainer, receptionist) з різними рівнями доступу та 2 користувачів із відповідними ролями. Налаштував права доступу до таблиць classes та equipment за допомогою GRANT. Реалізував обмеження прав через REVOKE. Додав закоментовані команди для видалення користувачів і ролей після тестування. | `database_administration.sql` |
 | ... | ... | ... | ... |
 | ... | ... | ... | ... |
 

@@ -32,3 +32,49 @@
 -- Add your script below this line
 
 
+-- ================================================================
+-- Vitalii Meshko
+-- ================================================================
+
+-- 1.Roles
+
+-- Trainers manage class schedules and check equipment availability.
+CREATE ROLE trainer;
+-- Receptionists check class schedules to assist customers
+CREATE ROLE receptionist;
+
+GRANT USAGE ON SCHEMA public TO trainer, receptionist;
+-- Allow trainers to read and update classes and equipment.
+GRANT SELECT, UPDATE ON classes, equipment TO trainer;
+-- Allow receptionists to read class schedules.
+GRANT SELECT ON classes TO receptionist;
+
+-- 2.Users
+CREATE USER olena;
+GRANT trainer TO olena;
+
+-- Create a receptionist account and assign the corresponding role.
+CREATE USER emma;
+GRANT receptionist TO emma;
+
+-- 3.Revoke
+
+-- Prevent trainers from modifying equipment records.
+REVOKE UPDATE ON equipment FROM trainer;
+
+--4.Cleanup
+
+-- Remove user accounts.
+-- DROP USER IF EXISTS olena;
+-- DROP USER IF EXISTS emma;
+
+-- Remove table privileges.
+-- REVOKE ALL ON classes, equipment FROM trainer;
+-- REVOKE ALL ON classes FROM receptionist;
+
+-- Additional cleanup for custom schemas.
+-- REVOKE USAGE ON SCHEMA public FROM trainer, receptionist;
+
+-- Remove roles.
+-- DROP ROLE IF EXISTS trainer;
+-- DROP ROLE IF EXISTS receptionist;
